@@ -1,0 +1,276 @@
+diff --git a/IDATR/create_court_file.py b/IDATR/create_court_file.py
+index cf4193b..1907315 100644
+--- a/IDATR/create_court_file.py
++++ b/IDATR/create_court_file.py
+@@ -67,6 +67,7 @@ def post_process(cfg, split):
+     center_y_px = template.shape[0] / 2
+     data_path = os.path.join(cfg['DATA_DIR'], split)
+     refined_track_paths = sorted(glob.glob(os.path.join(data_path, '**/*refined_SNGS*.txt'), recursive=True))
++    refined_track_paths = [seq for seq in refined_track_paths if not cfg.get('SEQUENCES') or os.path.basename(os.path.dirname(seq)) in cfg['SEQUENCES']]
+     for refined_track_path in refined_track_paths:
+         # Prepare data structures to store final results
+         player_position_results_meter = {key: [] for key in court_names_meter}
+diff --git a/IDATR/gen_tracklets.py b/IDATR/gen_tracklets.py
+index 774f6ee..ae765f9 100644
+--- a/IDATR/gen_tracklets.py
++++ b/IDATR/gen_tracklets.py
+@@ -33,6 +33,7 @@ def generate_tracklets(cfg, datasets):
+     for split in datasets:
+         data_path = os.path.join(cfg['DATA_DIR'], split)
+         seqs = sorted(glob.glob(os.path.join(data_path, '**/*rmved_SNGS*.txt'), recursive=True))
++        seqs = [seq for seq in seqs if not cfg.get('SEQUENCES') or os.path.basename(os.path.dirname(seq)) in cfg['SEQUENCES']]
+         for s_id, seq in tqdm(enumerate(seqs, 1), total=len(seqs), desc='Processing Seqs'):
+             seq_name = seq.split("_")[-1].replace('.txt', '')
+             seq_dir = os.path.dirname(seq)
+@@ -41,7 +42,7 @@ def generate_tracklets(cfg, datasets):
+             last_frame = int(track_res[-1][0])
+             seq_tracks = {}
+ 
+-            for frame_id in range(1, last_frame + 1):
++            for frame_id in tqdm(range(1, last_frame + 1), desc="Extracting tracklet features"):
+                 if frame_id % 100 == 0:
+                     logger.info(f'Processing frame {frame_id}/{last_frame}')
+                 inds = track_res[:, 0].astype(int) == frame_id
+@@ -100,4 +101,4 @@ if __name__ == "__main__":
+         cfg = yaml.safe_load(f)
+ 
+     data_sets = cfg['DATA_SETS']
+-    generate_tracklets(cfg, data_sets)
+\ No newline at end of file
++    generate_tracklets(cfg, data_sets)
+diff --git a/IDATR/refine_tracklets.py b/IDATR/refine_tracklets.py
+index e0b2b3f..6821ecd 100644
+--- a/IDATR/refine_tracklets.py
++++ b/IDATR/refine_tracklets.py
+@@ -539,6 +539,7 @@ def refine_tracklets(cfg, datasets):
+     for split in datasets:
+         data_path = os.path.join(cfg['DATA_DIR'], split)
+         seqs_tracks = sorted(glob.glob(os.path.join(data_path, '**/*.pkl'), recursive=True))
++        seqs_tracks = [seq for seq in seqs_tracks if not cfg.get('SEQUENCES') or os.path.basename(os.path.dirname(seq)) in cfg['SEQUENCES']]
+         seq2Dist = dict()
+         process_limit = 10000  # debug line, delete later
+         for seq_idx, seq in enumerate(seqs_tracks):
+diff --git a/IDATR/rmv_doub_bbox.py b/IDATR/rmv_doub_bbox.py
+index 63c2c37..2e55391 100644
+--- a/IDATR/rmv_doub_bbox.py
++++ b/IDATR/rmv_doub_bbox.py
+@@ -9,6 +9,7 @@ from loguru import logger
+ import torch.nn as nn
+ 
+ from itertools import combinations
++from tqdm import tqdm
+ 
+ role_map = {
+     "player": 0,
+@@ -100,6 +101,7 @@ def remove_double_bbox(cfg, datasets):
+     for split in datasets:
+         seq_tracks_dir = os.path.join(cfg['DATA_DIR'], split)
+         seqs_tracks = os.listdir(seq_tracks_dir)
++        seqs_tracks = [seq for seq in seqs_tracks if not cfg.get('SEQUENCES') or seq in cfg['SEQUENCES']]
+         seqs_tracks.sort()
+         for seq_idx, seq in enumerate(seqs_tracks):
+             logger.info(f"Processing seq {seq_idx + 1} / {len(seqs_tracks)}")
+@@ -124,9 +126,9 @@ def remove_double_bbox(cfg, datasets):
+             initial_trklets_num = len(set(data['TrackID']))
+             print(
+                 f"----------------Number of tracklets before removing double bboxes: {initial_trklets_num}----------------")
+-            max_num_frames = 750
++            max_num_frames = cfg.get('NUM_FRAMES', 750)
+             rmv_line_entire = []
+-            for i in range(1, max_num_frames + 1):  # for every frame
++            for i in tqdm(range(1, max_num_frames + 1), desc="Removing duplicates"):
+                 frame_i_info = data[data['FrameID'] == i]
+                 try:
+                     duplicate_tracks, remove_line_list = check_double_bboxes(frame_i_info, data, iou_thres=0.15, ver_dist_thres=3)
+diff --git a/inference_soccernetGSR.py b/inference_soccernetGSR.py
+index 773aa69..9ae05e4 100644
+--- a/inference_soccernetGSR.py
++++ b/inference_soccernetGSR.py
+@@ -8,7 +8,7 @@ from pathlib import Path
+ import json
+ import warnings
+ 
+-from reid.torchreid.utils import FeatureExtractor
++from torchreid.utils import FeatureExtractor
+ from utils.sys_utils import to_torch, normalize
+ import cv2
+ import numpy as np
+@@ -177,7 +177,8 @@ def predict_role_and_jersey_batch_clip(images, jersey_model, device):
+ 
+ 
+ def predict_role_and_jersey_batch(images, jersey_model, jersey_tokenizer,
+-                                  instruction="Classify Role, Jersey Number and Jersey Color"):
++                                  instruction="Classify Role, Jersey Number and Jersey Color",
++                                  generation_kwargs=None):
+     """
+     Process each image one by one to avoid batch size issues with TextStreamer.
+     Returns a list of tuples: (role, jersey, jersey_color) for each image.
+@@ -196,18 +197,12 @@ def predict_role_and_jersey_batch(images, jersey_model, jersey_tokenizer,
+             input_text,
+             add_special_tokens=False,
+             return_tensors="pt"
+-        ).to("cuda")
+-
+-        # Create a new TextStreamer for each image
+-        text_streamer = TextStreamer(jersey_tokenizer, skip_prompt=True)
++        ).to(jersey_model.device)
+ 
+         output = jersey_model.generate(
+             **inputs,
+-            streamer=text_streamer,
+-            max_new_tokens=128,
+-            use_cache=True,
+-            temperature=1.0,
+-            min_p=0.1
++            **(generation_kwargs or dict(max_new_tokens=128, use_cache=True,
++                                        temperature=1.0, min_p=0.1))
+         )
+         prediction = jersey_tokenizer.decode(output[0], skip_special_tokens=True)
+         extracted_text = prediction.split("\n")[-1].strip()
+@@ -418,7 +413,7 @@ class GSRPipeline:
+         if self.track_cfg['NMS_THRESH'] is not None:
+             exp.nmsthre = self.track_cfg['NMS_THRESH']
+         if self.track_cfg['TSIZE'] is not None:
+-            exp.test_size = (800, 1440)
++            exp.test_size = tuple(self.track_cfg['TSIZE'])
+ 
+         detection_model = exp.get_model().to(self.device)
+         detection_model.eval()
+@@ -426,6 +421,8 @@ class GSRPipeline:
+         ckpt_file = self.track_cfg['MODEL_PATH']
+         ckpt = torch.load(ckpt_file, weights_only=False)
+         detection_model.load_state_dict(ckpt["model"])
++        if self.track_cfg['FP16']:
++            detection_model.half()
+ 
+         self.predictor = Predictor(
+             model=detection_model,
+@@ -450,20 +447,24 @@ class GSRPipeline:
+         if self.jersey_mode == 'CLIP':
+             clip_cfg = self.cfg['CLIP']
+             model_dir = clip_cfg['MODEL_PATH']
+-            self.jersey_model = CLIPFinetune()
++            self.jersey_model = CLIPFinetune(clip_model_name=clip_cfg['BACKBONE_PATH'])
+             self.jersey_model.load_state_dict(torch.load(model_dir, weights_only=False))
+             self.jersey_model = self.jersey_model.to(self.device)
+             self.jersey_model.eval()
+             self.jersey_tokenizer = None
+         else:
+-            from unsloth import FastVisionModel
+-            # Default to LLAMA
++            from peft import PeftModel
++            from transformers import AutoProcessor, MllamaForConditionalGeneration
++            # 从本机加载同一个 4bit 基础模型和作者 LoRA，避免隐式联网。
+             model_dir = self.llama_cfg['MODEL_PATH']
+-            self.jersey_model, self.jersey_tokenizer = FastVisionModel.from_pretrained(
+-                model_name=model_dir,
+-                load_in_4bit=True
++            base_model = MllamaForConditionalGeneration.from_pretrained(
++                self.llama_cfg['BASE_MODEL_PATH'], device_map={"": str(self.device)},
++                torch_dtype=torch.bfloat16, local_files_only=True,
+             )
+-            FastVisionModel.for_inference(self.jersey_model)
++            self.jersey_model = PeftModel.from_pretrained(
++                base_model, model_dir, local_files_only=True,
++            ).eval()
++            self.jersey_tokenizer = AutoProcessor.from_pretrained(model_dir, local_files_only=True)
+ 
+     def process_video(self, video_path, vis_folder, batch_size=4):
+         # Updated key names to include "color"
+@@ -477,9 +478,10 @@ class GSRPipeline:
+ 
+         # Create DataLoader for batched image reading
+         dataset = VideoDataset(video_path)
+-        dataloader = DataLoader(dataset, batch_size=batch_size, num_workers=4, collate_fn=lambda x: x)
++        dataloader = DataLoader(dataset, batch_size=batch_size,
++                                num_workers=self.cfg.get('NUM_WORKERS', 4), collate_fn=list)
+ 
+-        tracker = Deep_EIoU(self.track_cfg, frame_rate=25)
++        tracker = Deep_EIoU(self.track_cfg, frame_rate=self.track_cfg['FPS'])
+         timer = Timer()
+ 
+         for batch in tqdm(dataloader, desc=f"Processing {os.path.basename(video_path)}"):
+@@ -506,7 +508,8 @@ class GSRPipeline:
+ 
+                 # Convert detection tensor to numpy array and adjust scale
+                 det = output.cpu().detach().numpy()
+-                scale = min(1440 / width, 800 / height)
++                scale = min(self.predictor.test_size[1] / width,
++                            self.predictor.test_size[0] / height)
+                 det /= scale
+                 rows_to_remove = np.any(det[:, 0:4] < 1, axis=1)
+                 det = det[~rows_to_remove]
+@@ -564,8 +567,10 @@ class GSRPipeline:
+                     if self.jersey_mode == 'CLIP':
+                         batch_results = predict_role_and_jersey_batch_clip(batch_images, self.jersey_model, self.device)
+                     else:
+-                        batch_results = predict_role_and_jersey_batch(batch_images, self.jersey_model, self.jersey_tokenizer,
+-                                                                      instruction)
++                        batch_results = predict_role_and_jersey_batch(
++                            batch_images, self.jersey_model, self.jersey_tokenizer,
++                            instruction, self.llama_cfg.get('GENERATION'),
++                        )
+                     for idx, result in zip(batch_indices, batch_results):
+                         detection_predictions[idx] = result
+ 
+diff --git a/kpts.py b/kpts.py
+index b033375..9b48e50 100644
+--- a/kpts.py
++++ b/kpts.py
+@@ -1646,6 +1646,7 @@ def predict(
+     save_viz=False,
+     verbose=True,
+     npy_subfolder="npy_files",
++    num_workers=4,
+ ):
+     """
+     Main prediction function for tennis court detection
+@@ -1665,6 +1666,7 @@ def predict(
+     config.result_dir = result_dir
+     config.checkpoints = checkpoints
+     config.verbose = verbose
++    config.num_workers = num_workers
+ 
+     print("\nModel: {}".format(config.model))
+     model = Unet(out_ch=config.num_keypoints + 1, num_lines=config.num_lines)
+diff --git a/write_json_file_team.py b/write_json_file_team.py
+index 86b3719..f70f9dd 100644
+--- a/write_json_file_team.py
++++ b/write_json_file_team.py
+@@ -406,7 +406,7 @@ def check_duplicate_jerseys_across_track_ids(track_data_list, df):
+                                     data["attributes"]["jersey"] = second_majority_jersey_value
+     return track_data_list
+ 
+-def write_predictions_json(tracklet_results, court_meter_df, sngs_df, output_json_path, video_id):
++def write_predictions_json(tracklet_results, court_meter_df, sngs_df, output_json_path, video_id, image_ids=None):
+     predictions = []
+     # Use enumerate to get an incremental id for each detection (line) in the tracking file.
+     for i, (_, image_data) in enumerate(sngs_df.iterrows()):
+@@ -426,7 +426,8 @@ def write_predictions_json(tracklet_results, court_meter_df, sngs_df, output_jso
+         track_data = matching_rows.iloc[0]
+ 
+         # Build the image_id, for example "3" + video_id + zero-padded frame number (6 digits)
+-        image_id = f"3{video_id}{str(frame_num).zfill(6)}"
++        # 使用当前划分的官方 image_id，避免 train、valid 被写成 test 前缀。
++        image_id = image_ids[frame_num] if image_ids is not None else f"3{video_id}{str(frame_num).zfill(6)}"
+ 
+         # Get the track-level attributes if available, otherwise use defaults.
+         if str(track_id) in tracklet_results:
+@@ -508,7 +509,7 @@ def write_predictions_json(tracklet_results, court_meter_df, sngs_df, output_jso
+         json.dump(final_output, f, indent=4)
+     print(f"Predictions have been written to {output_json_path}")
+ 
+-def main(vdo_clip_path, vdo_path, vdo_name):
++def main(vdo_clip_path, vdo_path, vdo_name, image_ids=None):
+     # Assume court-meter file is named "court_meter_<vdo_name>.txt"
+     court_meter_path = os.path.join(vdo_path, f'court_meter_{vdo_name}.txt')
+     output_json_path = os.path.join(vdo_path, f"{vdo_name}.json")
+@@ -539,7 +540,7 @@ def main(vdo_clip_path, vdo_path, vdo_name):
+ 
+     # Extract video_id from vdo_name (e.g., if vdo_name is "SNGS-116", then video_id is "116")
+     video_id = vdo_name.split('-')[-1]
+-    write_predictions_json(tracklet_results, court_meter_df, sngs_df, output_json_path, video_id)
++    write_predictions_json(tracklet_results, court_meter_df, sngs_df, output_json_path, video_id, image_ids)
+ 
+ 
+ if __name__ == "__main__":

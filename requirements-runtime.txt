@@ -1,0 +1,10 @@
+# 复用现有 soccernet-gsr 环境的 PyTorch，以下依赖安装在本项目 .venv 中。
+thop==0.1.1.post2209072238
+easydict==1.13
+opencv-contrib-python-headless==4.11.0.86
+peft==0.17.1
+bitsandbytes==0.48.2
+einops==0.8.1
+seaborn==0.13.2
+transformers==4.49.0
+tokenizers==0.21.4

@@ -1,0 +1,90 @@
+{
+  "checked_at": "2026-12-08T19:47:37.862197+08:00",
+  "scope": "Small samples only; full datasets have not been run.",
+  "cases": [
+    {
+      "case": "clip",
+      "split": "train",
+      "summary": {
+        "split": "train",
+        "sequences": 1,
+        "frames": 24,
+        "GS-HOTA": 62.667918244587874,
+        "GS-DetA": 39.68269759554009,
+        "GS-AssA": 99.26308246716201,
+        "IDF1": 58.82352941176471
+      },
+      "predictions": 432,
+      "image_ids_match_official_metadata": true
+    },
+    {
+      "case": "clip",
+      "split": "val",
+      "summary": {
+        "split": "val",
+        "sequences": 1,
+        "frames": 24,
+        "GS-HOTA": 42.1603604368331,
+        "GS-DetA": 18.548230511666645,
+        "GS-AssA": 97.92789018620886,
+        "IDF1": 36.36363636363637
+      },
+      "predictions": 384,
+      "image_ids_match_official_metadata": true
+    },
+    {
+      "case": "clip",
+      "split": "test",
+      "summary": {
+        "split": "test",
+        "sequences": 1,
+        "frames": 24,
+        "GS-HOTA": 62.01084093425896,
+        "GS-DetA": 38.95989402745245,
+        "GS-AssA": 98.82589248958891,
+        "IDF1": 57.210965435041714
+      },
+      "predictions": 407,
+      "image_ids_match_official_metadata": true
+    },
+    {
+      "case": "llama",
+      "split": "test",
+      "summary": {
+        "split": "test",
+        "sequences": 1,
+        "frames": 2,
+        "GS-HOTA": 21.734122156158485,
+        "GS-DetA": 4.986149584487533,
+        "GS-AssA": 94.73684210526315,
+        "IDF1": 10.0
+      },
+      "predictions": 4,
+      "image_ids_match_official_metadata": true
+    },
+    {
+      "case": "four_gpu",
+      "split": "val",
+      "summary": {
+        "split": "val",
+        "sequences": 4,
+        "frames": 96,
+        "GS-HOTA": 34.945820989110025,
+        "GS-DetA": 12.679792589508992,
+        "GS-AssA": 97.34708960446102,
+        "IDF1": 24.693777560019598
+      },
+      "predictions": 1311,
+      "image_ids_match_official_metadata": true
+    }
+  ],
+  "four_gpu_parallel_verified": true,
+  "resume": {
+    "stage_markers_and_homographies_unchanged": true,
+    "checked_files": 124,
+    "elapsed_seconds": 3.34
+  },
+  "default_jersey_mode": "LLAMA",
+  "llama_runtime": "transformers 4.49.0 + peft 0.17.1 + bitsandbytes 0.48.2; no Unsloth acceleration",
+  "source_generated_npy_count": 0
+}

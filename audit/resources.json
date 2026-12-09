@@ -1,0 +1,71 @@
+{
+  "checked_at": "2026-12-08T18:34:22.798582+08:00",
+  "archives": [
+    {
+      "split": "train",
+      "path": "/data/sda/liuhao/Competition/data/SN-GSR-2025/train.zip",
+      "bytes": 9755097159,
+      "official_bytes": 9755097159,
+      "size_matches_official": true,
+      "image_count": 42750,
+      "sequence_count": 57,
+      "label_count": 57,
+      "sample_jpg_crc_ok": true,
+      "sample_label_json_readable": true,
+      "full_archive_hash_checked": false
+    },
+    {
+      "split": "valid",
+      "path": "/data/sda/liuhao/Competition/data/SN-GSR-2025/valid.zip",
+      "bytes": 11169497921,
+      "official_bytes": 11169497921,
+      "size_matches_official": true,
+      "image_count": 43500,
+      "sequence_count": 58,
+      "label_count": 58,
+      "sample_jpg_crc_ok": true,
+      "sample_label_json_readable": true,
+      "full_archive_hash_checked": false
+    },
+    {
+      "split": "test",
+      "path": "/data/sda/liuhao/Competition/data/SN-GSR-2025/test.zip",
+      "bytes": 8845186210,
+      "official_bytes": 8845186210,
+      "size_matches_official": true,
+      "image_count": 36750,
+      "sequence_count": 49,
+      "label_count": 49,
+      "sample_jpg_crc_ok": true,
+      "sample_label_json_readable": true,
+      "full_archive_hash_checked": false
+    }
+  ],
+  "extracted": [
+    {
+      "path": "/data/sda/liuhao/Competition/data/SN-GSR-2025/valid",
+      "split": "valid",
+      "sequences": 58,
+      "images": 43500,
+      "labels": 58
+    },
+    {
+      "path": "/data/sda/liuhao/Competition/data/SN-GSR-2027/challenge",
+      "split": "challenge",
+      "sequences": 1,
+      "images": 74002,
+      "labels": 0
+    }
+  ],
+  "missing_original_2025_challenge_archive": true,
+  "original_2025_challenge_official_bytes": 5310696725,
+  "missing_llama_adapter": true,
+  "llama_base_model": "unsloth/llama-3.2-11b-vision-instruct-unsloth-bnb-4bit",
+  "efficientnet_initialization_url": "https://download.pytorch.org/models/efficientnet_v2_s-dd5fe13b.pth",
+  "efficientnet_default_cache_exists": false,
+  "original_inference_probe": {
+    "command": "/data/sdb/yujia/conda-envs/soccernet-gsr/bin/python inference_soccernetGSR.py --help",
+    "exit_code": 1,
+    "error": "ModuleNotFoundError: No module named 'reid'"
+  }
+}

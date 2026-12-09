@@ -1,0 +1,25 @@
+[
+  {
+    "model": "SFR",
+    "strict_load": "<All keys matched successfully>",
+    "state_tensors": 1832,
+    "initialization": "Only for this check, ImageNet initialization was disabled before strict task-checkpoint loading."
+  },
+  {
+    "model": "YOLOX",
+    "status": "network_import_blocked",
+    "error": "ModuleNotFoundError: No module named 'thop'",
+    "checkpoint_status": "readable; 894 tensors"
+  },
+  {
+    "model": "OSNet",
+    "strict_load": "<All keys matched successfully>",
+    "checkpoint_classes": 616,
+    "state_tensors": 567
+  },
+  {
+    "model": "CLIP Jersey",
+    "strict_load": "<All keys matched successfully>",
+    "state_tensors": 460
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "type": "file",
+    "oid": "55cab133643a2a73e083373d2106533678d0edd5",
+    "size": 2419,
+    "path": ".gitattributes"
+  },
+  {
+    "type": "file",
+    "oid": "4300b48feb19666242711e4ad7f7f4e07b072e05",
+    "size": 469,
+    "path": "README.md"
+  },
+  {
+    "type": "file",
+    "oid": "9070f8880aaff7b87fec941964453bb806486d14",
+    "size": 5310696725,
+    "lfs": {
+      "oid": "4368c1a509bb2e16921f025a962498c93dff019f5756516d270866f72f1c6205",
+      "size": 5310696725,
+      "pointerSize": 135
+    },
+    "xetHash": "1bd7666ba03d2725ad289e9eaea44b2aed1bef4e1bd8cd97cfbbcbf48afbe131",
+    "path": "challenge.zip"
+  },
+  {
+    "type": "file",
+    "oid": "26ce8b419a53d870879a1f17c7c6805865e1ba07",
+    "size": 8845186210,
+    "lfs": {
+      "oid": "ac40080fadaebf3474477889576662de7970cae0cb375d7cd22d96f49aeefbfd",
+      "size": 8845186210,
+      "pointerSize": 135
+    },
+    "xetHash": "9991431551d1d722ac67311e5468fbc655f230fd855e4efb894c70f46b44b989",
+    "path": "test.zip"
+  },
+  {
+    "type": "file",
+    "oid": "1d3777e2ebc64ebee4d2b176381d10ee9ff53a14",
+    "size": 9755097159,
+    "lfs": {
+      "oid": "f216ebed0347f5af52ee7d975a9b5f6f33b5370bdbed75dd1aded9f8b5ae8316",
+      "size": 9755097159,
+      "pointerSize": 135
+    },
+    "xetHash": "50ebfd34f2ea9512eb26b9289ef025421d6f7d19a114ad672d8f1f1099c79d7d",
+    "path": "train.zip"
+  },
+  {
+    "type": "file",
+    "oid": "ba8cf4c696b51b18486a193b42048a0b1214da40",
+    "size": 11169497921,
+    "lfs": {
+      "oid": "d60e517e0bfbce83d46a2805842d73bc98bbb65e84ba76be7b55af9bb3047a50",
+      "size": 11169497921,
+      "pointerSize": 136
+    },
+    "xetHash": "7eb80a74b9998d4f01d65e2273e8b3ac251a6d74d07459d3320c9c1de42ff3e9",
+    "path": "valid.zip"
+  }
+]

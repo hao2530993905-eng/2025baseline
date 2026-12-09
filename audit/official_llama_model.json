@@ -1,0 +1,79 @@
+{
+  "id": "unsloth/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit",
+  "sha": "4c5458f0d13e856b02c16daf7d39596070dfbe07",
+  "gated": false,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 1570,
+      "lfs": null
+    },
+    {
+      "path": "README.md",
+      "size": 6518,
+      "lfs": null
+    },
+    {
+      "path": "chat_template.json",
+      "size": 5151,
+      "lfs": null
+    },
+    {
+      "path": "config.json",
+      "size": 6498,
+      "lfs": null
+    },
+    {
+      "path": "generation_config.json",
+      "size": 210,
+      "lfs": null
+    },
+    {
+      "path": "model-00001-of-00002.safetensors",
+      "size": 4971535505,
+      "lfs": {
+        "sha256": "afad208b9b805474e7f5d8de82043cf970f6e799c0b655cd6c6e522b9371e618",
+        "size": 4971535505,
+        "pointerSize": 135
+      }
+    },
+    {
+      "path": "model-00002-of-00002.safetensors",
+      "size": 2937067316,
+      "lfs": {
+        "sha256": "fc63401a455ef422970874eabac70ebf6380eb565c592341c4932092f569f720",
+        "size": 2937067316,
+        "pointerSize": 135
+      }
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 375214,
+      "lfs": null
+    },
+    {
+      "path": "preprocessor_config.json",
+      "size": 477,
+      "lfs": null
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 454,
+      "lfs": null
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 17210088,
+      "lfs": {
+        "sha256": "9816d43bd5347d64bccc66b7710947fb18e9818cc660215b1462061d4a44e449",
+        "size": 17210088,
+        "pointerSize": 133
+      }
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 55931,
+      "lfs": null
+    }
+  ]
+}

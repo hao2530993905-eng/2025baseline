@@ -1,0 +1,89 @@
+{
+  "checked_at": "2026-12-08T19:27:12.712569+08:00",
+  "status": "complete",
+  "download_log": "/data/sda/liuhao/Competition/baseline复现/logs/download_models.log",
+  "llama_sha256_check": "both shards passed in download log",
+  "efficientnet_hash_check": "dd5fe13b prefix passed in download log",
+  "files": [
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/.gitattributes",
+      "bytes": 1570,
+      "expected_bytes": 1570,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/README.md",
+      "bytes": 6518,
+      "expected_bytes": 6518,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/chat_template.json",
+      "bytes": 5151,
+      "expected_bytes": 5151,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/config.json",
+      "bytes": 6498,
+      "expected_bytes": 6498,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/generation_config.json",
+      "bytes": 210,
+      "expected_bytes": 210,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/model-00001-of-00002.safetensors",
+      "bytes": 4971535505,
+      "expected_bytes": 4971535505,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/model-00002-of-00002.safetensors",
+      "bytes": 2937067316,
+      "expected_bytes": 2937067316,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/model.safetensors.index.json",
+      "bytes": 375214,
+      "expected_bytes": 375214,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/preprocessor_config.json",
+      "bytes": 477,
+      "expected_bytes": 477,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/special_tokens_map.json",
+      "bytes": 454,
+      "expected_bytes": 454,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/tokenizer.json",
+      "bytes": 17210088,
+      "expected_bytes": 17210088,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit/tokenizer_config.json",
+      "bytes": 55931,
+      "expected_bytes": 55931,
+      "size_matches": true
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/lora_model_jersey_role_soccernet/adapter_model.safetensors",
+      "bytes": 268855232
+    },
+    {
+      "file": "/data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/efficientnet_v2_s-dd5fe13b.pth",
+      "bytes": 86721253
+    }
+  ]
+}

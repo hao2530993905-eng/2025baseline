@@ -1,0 +1,6 @@
+{
+  "model": "OSNet",
+  "strict_load": "<All keys matched successfully>",
+  "checkpoint_classes": 616,
+  "state_tensors": 567
+}

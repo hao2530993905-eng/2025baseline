@@ -1,0 +1,13 @@
+# 本机虚拟环境和 Python 自动生成的文件
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 推理、评测和下载产生的本机文件
+/.smoke/
+/cache/
+/log/
+/logs/
+/outputs/

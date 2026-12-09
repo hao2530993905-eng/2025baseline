@@ -1,0 +1,51 @@
+[
+  {
+    "name": "SoccernetGSR_EfficientNet_Best.pth",
+    "path": "/data/sda/liuhao/Competition/weights/gsr/SoccernetGSR_EfficientNet_Best.pth",
+    "bytes": 148893763,
+    "status": "readable",
+    "tensor_count": 1832
+  },
+  {
+    "name": "yolox_soccernet.pth.tar",
+    "path": "/data/sda/liuhao/Competition/weights/gsr/yolox_soccernet.pth.tar",
+    "bytes": 792835795,
+    "status": "readable",
+    "tensor_count": 894
+  },
+  {
+    "name": "sports_model.pth.tar-60",
+    "path": "/data/sda/liuhao/Competition/weights/gsr/sports_model.pth.tar-60",
+    "bytes": 30393613,
+    "status": "readable",
+    "tensor_count": 567
+  },
+  {
+    "name": "CLIP_Jersey.pth",
+    "path": "/data/sda/liuhao/Competition/weights/gsr/CLIP_Jersey.pth",
+    "bytes": 936987722,
+    "status": "readable",
+    "tensor_count": 460
+  },
+  {
+    "name": "ViT-L-14.pt",
+    "path": "/data/sdb/yujia/soccernet-2027/data/clip-cache/ViT-L-14.pt",
+    "bytes": 932768134,
+    "sha256": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836",
+    "official_sha256": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836",
+    "hash_matches_official": true
+  },
+  {
+    "name": "Qwen3-VL-8B-Instruct-FP8",
+    "used_by_original_repo": false,
+    "path": "/data/sda/liuhao/Competition/weights/gsr/Qwen3-VL-8B-Instruct-FP8",
+    "files": 11,
+    "bytes": 10605560594,
+    "shards": [
+      "model-00001-of-00002.safetensors",
+      "model-00002-of-00002.safetensors"
+    ],
+    "indexed_tensors": 1002,
+    "index_keys_present_in_shard_headers": true
+  }
+]

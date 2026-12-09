@@ -1,0 +1,158 @@
+[
+  {
+    "package": "scikit-learn",
+    "installed": "1.9.1"
+  },
+  {
+    "package": "albumentations",
+    "installed": "2.0.8"
+  },
+  {
+    "package": "tqdm",
+    "installed": "4.70.1"
+  },
+  {
+    "package": "pandas",
+    "installed": "3.0.6"
+  },
+  {
+    "package": "numpy",
+    "installed": "1.26.4"
+  },
+  {
+    "package": "loguru",
+    "installed": "0.8.0"
+  },
+  {
+    "package": "h5py",
+    "installed": "3.16.0"
+  },
+  {
+    "package": "Pillow",
+    "installed": "13.0.0"
+  },
+  {
+    "package": "six",
+    "installed": "1.17.0"
+  },
+  {
+    "package": "scipy",
+    "installed": "1.17.1"
+  },
+  {
+    "package": "opencv-contrib-python",
+    "installed": null
+  },
+  {
+    "package": "matplotlib",
+    "installed": "3.11.2"
+  },
+  {
+    "package": "yacs",
+    "installed": "0.1.8"
+  },
+  {
+    "package": "gdown",
+    "installed": "6.5.2"
+  },
+  {
+    "package": "imageio",
+    "installed": "2.38.2"
+  },
+  {
+    "package": "tabulate",
+    "installed": "0.10.0"
+  },
+  {
+    "package": "pycocotools",
+    "installed": "2.0.11"
+  },
+  {
+    "package": "thop",
+    "installed": null
+  },
+  {
+    "package": "easydict",
+    "installed": null
+  },
+  {
+    "package": "natsort",
+    "installed": "8.4.0"
+  },
+  {
+    "package": "Cython",
+    "installed": "3.3.2"
+  },
+  {
+    "package": "open-clip-torch",
+    "installed": null
+  },
+  {
+    "package": "transformers",
+    "installed": "4.57.6"
+  },
+  {
+    "package": "timm",
+    "installed": null
+  },
+  {
+    "package": "pyyaml",
+    "installed": "6.0.4"
+  },
+  {
+    "package": "lapx",
+    "installed": "0.13.1"
+  },
+  {
+    "package": "ptflops",
+    "installed": null
+  },
+  {
+    "package": "einops",
+    "installed": null
+  },
+  {
+    "package": "unsloth",
+    "installed": null
+  },
+  {
+    "package": "unsloth_zoo",
+    "installed": null
+  },
+  {
+    "package": "tensorboard",
+    "installed": "2.22.0"
+  },
+  {
+    "package": "mplsoccer",
+    "installed": null
+  },
+  {
+    "package": "ftfy",
+    "installed": "6.3.1"
+  },
+  {
+    "package": "regex",
+    "installed": "2026.12.2"
+  },
+  {
+    "package": "cython_bbox",
+    "installed": "0.1.5"
+  },
+  {
+    "package": "ninja",
+    "installed": null
+  },
+  {
+    "package": "rich",
+    "installed": null
+  },
+  {
+    "package": "scikit-image",
+    "installed": "0.26.0"
+  },
+  {
+    "package": "clip",
+    "installed": "1.0"
+  }
+]

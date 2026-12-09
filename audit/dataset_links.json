@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-12-08T19:01:01.681775+08:00",
+  "links": [
+    {
+      "split": "test",
+      "target": "/data/sdb/yujia/soccernet-2025/test",
+      "sequences": 49,
+      "jpg_images": 36750,
+      "label_files": 49,
+      "entries": [
+        "/data/sda/liuhao/Competition/data/SN-GSR-2025/test",
+        "/data/sda/liuhao/Competition/baseline复现/resources/SN-GSR-2025/test"
+      ]
+    },
+    {
+      "split": "train",
+      "target": "/data/sdb/yujia/soccernet-2025/train",
+      "sequences": 57,
+      "jpg_images": 42750,
+      "label_files": 57,
+      "entries": [
+        "/data/sda/liuhao/Competition/data/SN-GSR-2025/train",
+        "/data/sda/liuhao/Competition/baseline复现/resources/SN-GSR-2025/train"
+      ]
+    },
+    {
+      "split": "challenge",
+      "target": "/data/sdb/yujia/soccernet-2025/challenge",
+      "sequences": 36,
+      "jpg_images": 27000,
+      "label_files": 0,
+      "entries": [
+        "/data/sda/liuhao/Competition/data/SN-GSR-2025/challenge",
+        "/data/sda/liuhao/Competition/baseline复现/resources/SN-GSR-2025/challenge"
+      ]
+    }
+  ]
+}

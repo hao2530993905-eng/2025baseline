@@ -1,0 +1,41 @@
+{
+  "url": "https://github.com/yinmayoo185/SoccernetGSR",
+  "commit": "dbfb65c05c847e8e50baa47aa91ace960cc5e600",
+  "commit_date": "2026-06-02T11:26:05+09:00",
+  "downloaded_at": "2026-12-08",
+  "model_source": "https://drive.google.com/drive/folders/1kgZGxUYGkYhM9AwHzjuSVo7r7FFZ16mh",
+  "links": [
+    {
+      "path": "/data/sda/liuhao/Competition/baseline复现/resources/weights",
+      "target": "/data/sda/liuhao/Competition/weights/gsr"
+    },
+    {
+      "path": "/data/sda/liuhao/Competition/baseline复现/resources/SN-GSR-2025",
+      "target": "/data/sda/liuhao/Competition/data/SN-GSR-2025"
+    },
+    {
+      "path": "/data/sda/liuhao/Competition/baseline复现/resources/SN-GSR-2027",
+      "target": "/data/sda/liuhao/Competition/data/SN-GSR-2027"
+    },
+    {
+      "path": "/data/sda/liuhao/Competition/baseline复现/resources/ViT-L-14.pt",
+      "target": "/data/sdb/yujia/soccernet-2027/data/clip-cache/ViT-L-14.pt"
+    },
+    {
+      "path": "/data/sda/liuhao/Competition/baseline复现/SoccernetGSR/checkpoints/yolox_soccernet.pth.tar",
+      "target": "/data/sda/liuhao/Competition/weights/gsr/yolox_soccernet.pth.tar"
+    },
+    {
+      "path": "/data/sda/liuhao/Competition/baseline复现/SoccernetGSR/checkpoints/sports_model.pth.tar-60",
+      "target": "/data/sda/liuhao/Competition/weights/gsr/sports_model.pth.tar-60"
+    },
+    {
+      "path": "/data/sda/liuhao/Competition/baseline复现/SoccernetGSR/checkpoints/SoccernetGSR_EfficientNet_Best.pth",
+      "target": "/data/sda/liuhao/Competition/weights/gsr/SoccernetGSR_EfficientNet_Best.pth"
+    },
+    {
+      "path": "/data/sda/liuhao/Competition/baseline复现/SoccernetGSR/checkpoints/CLIP_Jersey.pth",
+      "target": "/data/sda/liuhao/Competition/weights/gsr/CLIP_Jersey.pth"
+    }
+  ]
+}
