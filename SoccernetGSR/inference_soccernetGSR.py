@@ -4,6 +4,8 @@ import os
 import os.path as osp
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from itertools import islice
 from pathlib import Path
 import json
 import warnings
@@ -49,7 +51,8 @@ class Predictor(object):
             trt_file=None,
             decoder=None,
             device=torch.device("cpu"),
-            fp16=False
+            fp16=False,
+            preprocess_workers=4,
     ):
         self.model = model
         self.decoder = decoder
@@ -61,6 +64,8 @@ class Predictor(object):
         self.fp16 = fp16
         self.rgb_means = (0.485, 0.456, 0.406)
         self.std = (0.229, 0.224, 0.225)
+        # 线程只执行 CPU 图像处理；模型仍在当前 GPU 进程中按原顺序计算。
+        self.preprocess_pool = ThreadPoolExecutor(max_workers=preprocess_workers)
 
     def inference(self, img, timer):
         # Original single-image inference (kept for compatibility)
@@ -82,7 +87,7 @@ class Predictor(object):
         if self.fp16:
             img_tensor = img_tensor.half()  # to FP16
 
-        with torch.no_grad():
+        with torch.inference_mode():
             timer.tic()
             outputs = self.model(img_tensor)
             if self.decoder is not None:
@@ -90,37 +95,27 @@ class Predictor(object):
             outputs = postprocess(outputs, self.num_classes, self.confthre, self.nmsthre)
         return outputs, img_info
 
-    def inference_batch(self, imgs):
-        """
-        Performs batched inference for a list of images.
-        Args:
-            imgs (list of np.array): Each image in BGR (as read by cv2).
-        Returns:
-            outputs: List (batch) of outputs (as returned by postprocess).
-            img_infos: List of dictionaries containing original image info.
-        """
-        batch = []
-        img_infos = []
-        for img in imgs:
-            info = {}
-            h, w = img.shape[:2]
-            info["height"] = h
-            info["width"] = w
-            info["raw_img"] = img
-            proc_img, ratio = preproc(img, self.test_size, self.rgb_means, self.std)
-            info["ratio"] = ratio
-            batch.append(proc_img)
-            img_infos.append(info)
-        batch = np.stack(batch, axis=0)
-        batch = torch.from_numpy(batch).float().to(self.device)
+    def _prepare_image(self, img):
+        """每张图片沿用相同预处理，只把这些独立工作交给线程并行执行。"""
+        height, width = img.shape[:2]
+        prepared, ratio = preproc(img, self.test_size, self.rgb_means, self.std)
+        return prepared, {"height": height, "width": width, "raw_img": img, "ratio": ratio}
+
+    def inference_batch(self, imgs, batch_size=1):
+        """批量预处理和传输，模型按指定批大小前向；默认逐帧以保持计算路径。"""
+        prepared, img_infos = zip(*self.preprocess_pool.map(self._prepare_image, imgs))
+        # 锁页内存支持异步传输；输入数值、图像顺序与逐张处理一致。
+        batch = torch.from_numpy(np.stack(prepared)).float().pin_memory().to(self.device, non_blocking=True)
         if self.fp16:
             batch = batch.half()
-        with torch.no_grad():
-            outputs = self.model(batch)
-            if self.decoder is not None:
-                outputs = self.decoder(outputs, dtype=outputs.type())
-            outputs = postprocess(outputs, self.num_classes, self.confthre, self.nmsthre)
-        return outputs, img_infos
+        results = []
+        with torch.inference_mode():
+            for start in range(0, len(imgs), batch_size):
+                outputs = self.model(batch[start:start + batch_size])
+                if self.decoder is not None:
+                    outputs = self.decoder(outputs, dtype=outputs.type())
+                results.extend(postprocess(outputs, self.num_classes, self.confthre, self.nmsthre))
+        return results, list(img_infos)
 
 
 ##########################################
@@ -140,62 +135,61 @@ def get_number(digit1, digit2):
         number = digit1 * 10 + digit2
     return number
 
-def predict_role_and_jersey_batch_clip(images, jersey_model, device):
-    """
-    Process each image one by one to avoid batch size issues with TextStreamer.
-    Returns a list of tuples: (role, jersey, jersey_color) for each image.
-    """
+CLIP_ROLES = ("Player", "Goalkeeper", "Referee", "Ball", "Other")
+CLIP_COLORS = ("Red", "Blue", "Green", "Yellow", "White", "Black", "Orange", "Purple", "Pink",
+               "Brown", "Grey", "Charcoal", "Neon yellow")
+
+
+@torch.inference_mode()
+def predict_role_and_jersey_batch_clip(images, jersey_model, device, color_features, batch_size=1,
+                                      preprocess_batch_size=32, preprocess_pool=None):
+    """分组传输裁剪、减少同步；模型前向批大小独立控制，默认仍逐个识别。"""
     results = []
-    role_mapping = {0: "Player", 1: "Goalkeeper", 2: "Referee", 3: "Ball", 4: "Other"}
-    common_colors = ["Red", "Blue", "Green", "Yellow", "White", "Black", "Orange", "Purple", "Pink",
-                     "Brown", "Grey", "Charcoal", "Neon yellow"]
-    color_tokens = clip.tokenize(common_colors).to(device)
-    color_features = jersey_model.clip_model.encode_text(color_tokens)
-    color_features = F.normalize(color_features, p=2, dim=1)
-    for image in images:
-        # Preprocess image for CLIP
-        image = jersey_model.preprocess(image).unsqueeze(0).to(device)
-        outputs = jersey_model(image)
-        role_logit = outputs['role_logits']
-        digit1_logit = outputs['digit1_logits']
-        digit2_logit = outputs['digit2_logits']
-        color_embedding = outputs['color_embedding']
-        # Normalize for cosine similarity
-        color_embedding = F.normalize(color_embedding, p=2, dim=1)
-        # Predictions
-        _, role_pred = torch.max(role_logit, 1)
-        role = role_mapping[role_pred.item()]
-        _, digit1_pred = torch.max(digit1_logit, 1)
-        _, digit2_pred = torch.max(digit2_logit, 1)
-        number = get_number(digit1_pred.item(), digit2_pred.item())
-        # Cosine similarity for each sample in batch
-        similarities = torch.matmul(color_embedding.float(), color_features.T.float())
-        color_idx = torch.argmax(similarities, dim=1)  # shape: [B]
-        color = [common_colors[i] for i in color_idx.tolist()]
-        results.append((role, number, color[0]))
+    prepare = preprocess_pool.map if preprocess_pool is not None else map
+    group_size = max(preprocess_batch_size, batch_size)
+    # 提前提交下一组 CPU 预处理，与当前组 GPU 运算重叠；外层帧批次限制总内存。
+    prepared_images = prepare(jersey_model.preprocess, images)
+    for start in range(0, len(images), group_size):
+        # 每张图片仍使用作者的预处理，并保持输入顺序。
+        prepared = list(islice(prepared_images, group_size))
+        tensors = torch.stack(prepared).pin_memory().to(device, non_blocking=True)
+        indices = []
+        for offset in range(0, len(prepared), batch_size):
+            outputs = jersey_model(tensors[offset:offset + batch_size])
+            colors = F.normalize(outputs['color_embedding'], p=2, dim=1).float() @ color_features.T
+            indices.append(torch.stack([
+                outputs['role_logits'].argmax(dim=1),
+                outputs['digit1_logits'].argmax(dim=1),
+                outputs['digit2_logits'].argmax(dim=1),
+                colors.argmax(dim=1),
+            ], dim=1))
+        # 默认逐个前向，但一组结果只回传一次，避免每个目标都让 CPU 等待 GPU。
+        indices = torch.cat(indices).cpu().tolist()
+        results.extend((CLIP_ROLES[role], get_number(first, second), CLIP_COLORS[color])
+                       for role, first, second, color in indices)
     return results
 
 
+@torch.inference_mode()
 def predict_role_and_jersey_batch(images, jersey_model, jersey_tokenizer,
                                   instruction="Classify Role, Jersey Number and Jersey Color",
-                                  generation_kwargs=None):
-    """
-    Process each image one by one to avoid batch size issues with TextStreamer.
-    Returns a list of tuples: (role, jersey, jersey_color) for each image.
-    """
+                                  generation_kwargs=None, batch_size=8):
+    """把一批球员裁剪一起送入模型，并按输入顺序返回角色、号码、颜色。"""
     results = []
-    for image in images:
+    for start in range(0, len(images), batch_size):
+        image_batch = images[start:start + batch_size]
         messages = [
             {"role": "user", "content": [
                 {"type": "text", "text": instruction},
-                {"type": "image", "image": image}
+                {"type": "image"}
             ]}
         ]
         input_text = jersey_tokenizer.apply_chat_template(messages, add_generation_prompt=True)
         inputs = jersey_tokenizer(
-            image,
-            input_text,
+            images=[[image] for image in image_batch],
+            text=[input_text] * len(image_batch),
             add_special_tokens=False,
+            padding=True,
             return_tensors="pt"
         ).to(jersey_model.device)
 
@@ -204,19 +198,21 @@ def predict_role_and_jersey_batch(images, jersey_model, jersey_tokenizer,
             **(generation_kwargs or dict(max_new_tokens=128, use_cache=True,
                                         temperature=1.0, min_p=0.1))
         )
-        prediction = jersey_tokenizer.decode(output[0], skip_special_tokens=True)
-        extracted_text = prediction.split("\n")[-1].strip()
-        parts = extracted_text.split(',')
-        if len(parts) >= 3:
-            role = parts[0].strip()
-            try:
-                jersey_number = int(parts[1].strip())
-            except ValueError:
-                jersey_number = 100
-            jersey_color = parts[2].strip()
-            results.append((role, jersey_number, jersey_color))
-        else:
-            results.append(("Player", 100, "Unknown"))
+        # 只解码新增文字；整批解码不会把提示词或其他球员的结果混进来。
+        predictions = jersey_tokenizer.batch_decode(
+            output[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True,
+        )
+        for prediction in predictions:
+            parts = prediction.strip().split("\n")[-1].split(',')
+            if len(parts) >= 3:
+                role = parts[0].strip()
+                try:
+                    jersey_number = int(parts[1].strip())
+                except ValueError:
+                    jersey_number = 100
+                results.append((role, jersey_number, parts[2].strip()))
+            else:
+                results.append(("Player", 100, "Unknown"))
     return results
 
 def print_model_info(model, name="Model"):
@@ -415,7 +411,7 @@ class GSRPipeline:
         if self.track_cfg['TSIZE'] is not None:
             exp.test_size = tuple(self.track_cfg['TSIZE'])
 
-        detection_model = exp.get_model().to(self.device)
+        detection_model = exp.get_model().to(device=self.device, dtype=torch.float32)
         detection_model.eval()
 
         ckpt_file = self.track_cfg['MODEL_PATH']
@@ -424,13 +420,22 @@ class GSRPipeline:
         if self.track_cfg['FP16']:
             detection_model.half()
 
+        decoder = None
+        if self.track_cfg.get('CUDA_GRAPH', False):
+            from utils.cuda_graph import CudaGraphModel
+            # 解码含 CPU 网格构造，放在图外照常执行；只捕获原模型的 GPU 前向。
+            detection_model.head.decode_in_inference = False
+            decoder = detection_model.head.decode_outputs
+            detection_model = CudaGraphModel(detection_model)
+
         self.predictor = Predictor(
             model=detection_model,
             exp=exp,
             trt_file=None,
-            decoder=None,
+            decoder=decoder,
             device=self.device,
-            fp16=self.track_cfg['FP16']
+            fp16=self.track_cfg['FP16'],
+            preprocess_workers=self.cfg.get('PREPROCESS_WORKERS', 4),
         )
 
         # 2) Re‐ID Model (OSNet)
@@ -448,23 +453,41 @@ class GSRPipeline:
             clip_cfg = self.cfg['CLIP']
             model_dir = clip_cfg['MODEL_PATH']
             self.jersey_model = CLIPFinetune(clip_model_name=clip_cfg['BACKBONE_PATH'])
+            # 先转 FP32 再载入检查点，避免把原本的 FP32 参数先复制进半精度模块。
+            if not clip_cfg.get('FP16', False):
+                self.jersey_model.float()
             self.jersey_model.load_state_dict(torch.load(model_dir, weights_only=False))
             self.jersey_model = self.jersey_model.to(self.device)
             self.jersey_model.eval()
             self.jersey_tokenizer = None
+            # 颜色词表固定，每张卡加载模型后算一次，后续整条序列重复使用。
+            with torch.inference_mode():
+                tokens = clip.tokenize(CLIP_COLORS).to(self.device)
+                self.clip_color_features = F.normalize(
+                    self.jersey_model.clip_model.encode_text(tokens), p=2, dim=1,
+                ).float()
+            from jersey_model.runtime import accelerate_clip
+            self.jersey_model = accelerate_clip(self.jersey_model, clip_cfg)
         else:
+            # Mllama 的图文交叉注意力需要动态 KV 缓存；该版本不支持静态缓存。
+            os.environ["UNSLOTH_DISABLE_STATIC_GENERATION"] = "1"
+            from unsloth import FastVisionModel
             from peft import PeftModel
-            from transformers import AutoProcessor, MllamaForConditionalGeneration
-            # 从本机加载同一个 4bit 基础模型和作者 LoRA，避免隐式联网。
+            from transformers import AutoProcessor
+            # 仍加载作者的 4bit 基础模型与 LoRA，由 Unsloth 接管推理加速。
             model_dir = self.llama_cfg['MODEL_PATH']
-            base_model = MllamaForConditionalGeneration.from_pretrained(
-                self.llama_cfg['BASE_MODEL_PATH'], device_map={"": str(self.device)},
-                torch_dtype=torch.bfloat16, local_files_only=True,
+            base_model, self.jersey_tokenizer = FastVisionModel.from_pretrained(
+                model_name=self.llama_cfg['BASE_MODEL_PATH'],
+                load_in_4bit=True, dtype=torch.bfloat16, device_map={"": str(self.device)},
+                attn_implementation="sdpa", local_files_only=True,
             )
             self.jersey_model = PeftModel.from_pretrained(
                 base_model, model_dir, local_files_only=True,
             ).eval()
+            FastVisionModel.for_inference(self.jersey_model)
             self.jersey_tokenizer = AutoProcessor.from_pretrained(model_dir, local_files_only=True)
+            # 生成任务使用左侧补齐，确保不同长度的提示词也能正确组成一个 batch。
+            self.jersey_tokenizer.tokenizer.padding_side = "left"
 
     def process_video(self, video_path, vis_folder, batch_size=4):
         # Updated key names to include "color"
@@ -478,7 +501,7 @@ class GSRPipeline:
 
         # Create DataLoader for batched image reading
         dataset = VideoDataset(video_path)
-        dataloader = DataLoader(dataset, batch_size=batch_size,
+        dataloader = DataLoader(dataset, batch_size=max(self.cfg.get('FRAME_BATCH_SIZE', batch_size), batch_size),
                                 num_workers=self.cfg.get('NUM_WORKERS', 4), collate_fn=list)
 
         tracker = Deep_EIoU(self.track_cfg, frame_rate=self.track_cfg['FPS'])
@@ -488,7 +511,11 @@ class GSRPipeline:
             # Each batch is a list of tuples: (frame, frame_id, path)
             frames, frame_ids, paths = zip(*batch)
             # Run batched inference for detection
-            outputs_batch, img_infos = self.predictor.inference_batch(list(frames))
+            outputs_batch, img_infos = self.predictor.inference_batch(list(frames), batch_size=batch_size)
+            # 先按帧顺序跟踪，再把这些帧的球员裁剪合并，凑满识别 batch。
+            # 号码识别不参与 tracker.update，因此延后识别不会打乱轨迹关联。
+            frame_states = []
+            jersey_images = []
             for i in range(len(frames)):
                 # Initialize per-frame variables before processing detections for the frame.
                 batch_images = []
@@ -535,7 +562,9 @@ class GSRPipeline:
 
                 # Update tracker to obtain online targets
                 online_targets = tracker.update(det, embs)
-                detection_info = [(j, t, t.last_tlwh, t.track_id) for j, t in enumerate(online_targets)]
+                # 跟踪对象会被后续帧更新，所以现在就保存框、分数和身份的快照。
+                detection_info = [(j, t.score, t.last_tlwh.copy(), t.track_id)
+                                  for j, t in enumerate(online_targets)]
 
                 for j, t in enumerate(online_targets):
                     tlwh = t.last_tlwh
@@ -562,26 +591,41 @@ class GSRPipeline:
                     else:
                         detection_predictions[j] = ("Player", 100, "Unknown")
 
-                # Run batch inference for jersey classification if any crops are available.
-                if batch_images:
-                    if self.jersey_mode == 'CLIP':
-                        batch_results = predict_role_and_jersey_batch_clip(batch_images, self.jersey_model, self.device)
-                    else:
-                        batch_results = predict_role_and_jersey_batch(
-                            batch_images, self.jersey_model, self.jersey_tokenizer,
-                            instruction, self.llama_cfg.get('GENERATION'),
-                        )
-                    for idx, result in zip(batch_indices, batch_results):
-                        detection_predictions[idx] = result
+                jersey_images.extend(batch_images)
+                frame_states.append((frame_id, detection_info, embs, batch_indices, detection_predictions))
+
+            batch_results = []
+            if jersey_images:
+                if self.jersey_mode == 'CLIP':
+                    batch_results = predict_role_and_jersey_batch_clip(
+                        jersey_images, self.jersey_model, self.device, self.clip_color_features,
+                        batch_size=self.cfg['CLIP']['BATCH_SIZE'],
+                        preprocess_batch_size=self.cfg['CLIP'].get('PREFETCH_BATCH_SIZE', 32),
+                        preprocess_pool=self.predictor.preprocess_pool,
+                    )
+                else:
+                    batch_results = predict_role_and_jersey_batch(
+                        jersey_images, self.jersey_model, self.jersey_tokenizer,
+                        instruction, self.llama_cfg.get('GENERATION'),
+                        batch_size=self.llama_cfg['BATCH_SIZE'],
+                    )
+
+            # 结果顺序与裁剪顺序一致，按每帧的目标数量放回，避免跨帧串号。
+            offset = 0
+            for frame_id, detection_info, embs, batch_indices, detection_predictions in frame_states:
+                count = len(batch_indices)
+                for idx, result in zip(batch_indices, batch_results[offset:offset + count]):
+                    detection_predictions[idx] = result
+                offset += count
 
                 # --- Build temporary results using the classification predictions ---
                 temp_results = []
                 player_candidates = []  # list of (target_index, predicted_color)
-                for (j, t, tlwh, tid) in detection_info:
+                for (j, score, tlwh, tid) in detection_info:
                     # If no prediction exists, assign defaults.
                     role, jersey, jersey_color = detection_predictions.get(j, ("Player", 100, "Unknown"))
                     normalized_color = jersey_color.strip().lower()
-                    temp_result = [frame_id, tid, tlwh[0], tlwh[1], tlwh[2], tlwh[3], t.score, role, jersey,
+                    temp_result = [frame_id, tid, tlwh[0], tlwh[1], tlwh[2], tlwh[3], score, role, jersey,
                                    normalized_color, -1]
                     temp_results.append((j, temp_result))
                     if role.lower() == "player":
@@ -609,7 +653,7 @@ class GSRPipeline:
                                 if k == j:
                                     res[-1] = team_id
 
-                embs_for_frame = {i: embs[i] for i in range(len(online_targets))}
+                embs_for_frame = {i: embs[i] for i in range(len(detection_info))}
 
                 # b) Gather embeddings for each assigned team (0 and 1), and leftover
                 team0_embs = []
@@ -716,6 +760,9 @@ class GSRPipeline:
 if __name__ == "__main__":
     import yaml
     import argparse
+    from utils.inference_precision import configure_inference
+
+    configure_inference()
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str, default="configs/config.yaml")

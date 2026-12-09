@@ -34,8 +34,13 @@ def initialize_worker(gpus, events, threads):
     GPU = gpus.get()
     EVENTS = events
     os.environ["CUDA_VISIBLE_DEVICES"] = str(GPU)
+    # Unsloth 会生成 Python 文件；每个工作进程独占目录，避免四卡写同一个文件。
+    # 加上进程号也避开上次 Ctrl+C 时可能尚未写完的生成文件。
+    os.environ["UNSLOTH_COMPILE_LOCATION"] = str(ROOT / "cache/unsloth" / f"gpu_{GPU}_{os.getpid()}")
     os.chdir(REPO)
     sys.path[:0] = [str(REPO), str(REPO / "IDATR")]
+    from utils.inference_precision import configure_inference
+    configure_inference()
     import torch
     torch.set_num_threads(threads)
 
@@ -103,6 +108,9 @@ def run_stage(job, stage, config, fingerprint, log_dir):
                 save_viz=False, verbose=True, num_workers=config["NUM_WORKERS"],
             )
         elif stage == "tracking":
+            # 必须在 transformers、PEFT 之前导入，Unsloth 才能完整替换推理实现。
+            if config["JERSEY_MODE"] == "LLAMA":
+                import unsloth
             import inference_soccernetGSR as inference
             inference.tqdm = progress.ProgressBar
             if PIPELINE is None:

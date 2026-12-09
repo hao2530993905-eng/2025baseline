@@ -1,0 +1,27 @@
+[
+  {
+    "batch_size": 1,
+    "samples": 64,
+    "mismatches": []
+  },
+  {
+    "batch_size": 16,
+    "samples": 64,
+    "mismatches": []
+  },
+  {
+    "batch_size": 32,
+    "samples": 64,
+    "mismatches": []
+  },
+  {
+    "batch_size": 64,
+    "samples": 64,
+    "mismatches": []
+  },
+  {
+    "batch_size": 128,
+    "samples": 64,
+    "mismatches": []
+  }
+]

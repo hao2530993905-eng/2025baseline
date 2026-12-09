@@ -1,0 +1,5 @@
+[
+  "aten::_flash_attention_forward",
+  "aten::_scaled_dot_product_flash_attention",
+  "aten::scaled_dot_product_attention"
+]

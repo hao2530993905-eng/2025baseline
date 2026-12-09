@@ -1,0 +1,22 @@
+[
+  {
+    "sequence": "SNGS-116",
+    "targets": 292,
+    "label_differences": 2
+  },
+  {
+    "sequence": "SNGS-117",
+    "targets": 254,
+    "label_differences": 1
+  },
+  {
+    "sequence": "SNGS-118",
+    "targets": 197,
+    "label_differences": 2
+  },
+  {
+    "sequence": "SNGS-119",
+    "targets": 112,
+    "label_differences": 1
+  }
+]

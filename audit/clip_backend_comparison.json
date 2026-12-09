@@ -1,0 +1,38 @@
+{
+  "torch": {
+    "gpu": 0,
+    "jersey_mode": "CLIP",
+    "batch_size": 32,
+    "crops": 128,
+    "repeats": 5,
+    "backend": "torch",
+    "seconds": 3.9712256588973105,
+    "crops_per_second": 161.15931326292565,
+    "peak_allocated_gib": 1.3671393394470215,
+    "peak_reserved_gib": 1.654296875
+  },
+  "compile": {
+    "gpu": 0,
+    "jersey_mode": "CLIP",
+    "batch_size": 32,
+    "crops": 128,
+    "repeats": 5,
+    "backend": "compile",
+    "seconds": 3.6026302073150873,
+    "crops_per_second": 177.64798582449274,
+    "peak_allocated_gib": 1.1250405311584473,
+    "peak_reserved_gib": 1.70703125
+  },
+  "tensorrt": {
+    "gpu": 0,
+    "jersey_mode": "CLIP",
+    "batch_size": 32,
+    "crops": 128,
+    "repeats": 5,
+    "backend": "tensorrt",
+    "seconds": 3.0620158412493765,
+    "crops_per_second": 209.01263519879913,
+    "peak_allocated_gib": 1.1255011558532715,
+    "peak_reserved_gib": 1.884765625
+  }
+}

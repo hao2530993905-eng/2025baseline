@@ -1,6 +1,6 @@
 {
-  "checked_at": "2026-12-08T19:47:37.862197+08:00",
-  "scope": "Small samples only; full datasets have not been run.",
+  "checked_at": "2026-12-09T11:08:53.515286+08:00",
+  "scope": "Small-sample full pipeline and batch benchmarks verified; full test split started, not completed.",
   "cases": [
     {
       "case": "clip",
@@ -76,6 +76,22 @@
       },
       "predictions": 1311,
       "image_ids_match_official_metadata": true
+    },
+    {
+      "case": "llama_unsloth_cross_frame",
+      "split": "test",
+      "sequences": 3,
+      "frames": 12,
+      "jersey_batch_size": 64,
+      "summary": {
+        "split": "test",
+        "sequences": 3,
+        "frames": 12,
+        "GS-HOTA": 25.094389423998532,
+        "GS-DetA": 6.396754788110513,
+        "GS-AssA": 99.42583732057416,
+        "IDF1": 12.5
+      }
     }
   ],
   "four_gpu_parallel_verified": true,
@@ -85,6 +101,198 @@
     "elapsed_seconds": 3.34
   },
   "default_jersey_mode": "LLAMA",
-  "llama_runtime": "transformers 4.49.0 + peft 0.17.1 + bitsandbytes 0.48.2; no Unsloth acceleration",
-  "source_generated_npy_count": 0
+  "llama_runtime": "Unsloth 2025.8.9 + unsloth_zoo 2025.8.8 + transformers 4.55.4 + peft 0.17.1 + bitsandbytes 0.48.2; cross-frame batched inference",
+  "source_generated_npy_count": 0,
+  "calibration_reuse": {
+    "sequences": 49,
+    "matrices": 36750,
+    "matched": 36750
+  },
+  "ctrl_c_stops_process_group": true,
+  "production": {
+    "split": "test",
+    "gpus": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "detection_batch_size": 16,
+    "jersey_batch_size": 32,
+    "detector_fp16": true,
+    "output_dir": "outputs_llama_fast",
+    "log_dir": "log/llama_fast_20261209_110717",
+    "process_group": 1112680
+  },
+  "clip_batch_equivalence": "64 crops match author outputs for batch sizes 1,16,32,64,128",
+  "clip_compile_pipeline": {
+    "sequences": 4,
+    "frames": 64,
+    "observations": 855,
+    "jersey_number_differences": 6,
+    "summary": {
+      "split": "test",
+      "sequences": 4,
+      "frames": 64,
+      "GS-HOTA": 27.751889443701373,
+      "GS-DetA": 7.775789591270042,
+      "GS-AssA": 99.14932987762276,
+      "IDF1": 14.71264367816092
+    },
+    "baseline_summary": {
+      "split": "test",
+      "sequences": 4,
+      "frames": 64,
+      "GS-HOTA": 27.751889443701373,
+      "GS-DetA": 7.775789591270042,
+      "GS-AssA": 99.14932987762276,
+      "IDF1": 14.71264367816092
+    }
+  },
+  "clip_tensorrt_pipeline": {
+    "backend": "tensorrt",
+    "equivalence": [
+      {
+        "sequence": "SNGS-116",
+        "targets": 292,
+        "label_differences": 4
+      },
+      {
+        "sequence": "SNGS-117",
+        "targets": 254,
+        "label_differences": 3
+      },
+      {
+        "sequence": "SNGS-118",
+        "targets": 197,
+        "label_differences": 3
+      },
+      {
+        "sequence": "SNGS-119",
+        "targets": 112,
+        "label_differences": 4
+      }
+    ],
+    "summary": {
+      "split": "test",
+      "sequences": 4,
+      "frames": 64,
+      "GS-HOTA": 27.751889443701373,
+      "GS-DetA": 7.775789591270042,
+      "GS-AssA": 99.14932987762276,
+      "IDF1": 14.71264367816092
+    },
+    "baseline_summary": {
+      "split": "test",
+      "sequences": 4,
+      "frames": 64,
+      "GS-HOTA": 27.751889443701373,
+      "GS-DetA": 7.775789591270042,
+      "GS-AssA": 99.14932987762276,
+      "IDF1": 14.71264367816092
+    }
+  },
+  "clip_default": {
+    "backend": "torch",
+    "detection_fp16": false,
+    "clip_fp16": false,
+    "detection_batch_size": 1,
+    "jersey_batch_size": 32,
+    "yolox_cuda_graph": true,
+    "clip_cuda_graph": true,
+    "frame_batch_size": 16,
+    "preprocess_workers": 4,
+    "crop_transfer_batch_size": 32,
+    "config": "configs/clip_fast.yaml"
+  },
+  "clip_fp32_reference_validation": {
+    "reference": "author process_video and CLIP function under identical full-FP32 math settings",
+    "detector_dtype": "torch.float32",
+    "clip_dtype": "torch.float32",
+    "tf32_matmul": false,
+    "tf32_cudnn": false,
+    "flash_sdp": false,
+    "memory_efficient_sdp": false,
+    "cudnn_sdp": false,
+    "math_sdp": true,
+    "deterministic_algorithms": true,
+    "cases": [
+      {
+        "sequence": "SNGS-116",
+        "frames": 4,
+        "observations": 75,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "sequence": "SNGS-117",
+        "frames": 4,
+        "observations": 64,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "sequence": "SNGS-118",
+        "frames": 4,
+        "observations": 48,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "sequence": "SNGS-119",
+        "frames": 4,
+        "observations": 28,
+        "all_fields_exactly_equal": true
+      }
+    ]
+  },
+  "clip_fp32_pipeline": {
+    "split": "test",
+    "sequences": 4,
+    "frames": 16,
+    "GS-HOTA": 27.354789942557396,
+    "GS-DetA": 7.546690077668878,
+    "GS-AssA": 99.65297860034703,
+    "IDF1": 14.545454545454545
+  },
+  "config_precedence": "dedicated CLI arguments > --set > YAML > defaults",
+  "clip_fp32_acceleration": {
+    "before_crops_per_second": 31.216157823908794,
+    "after_crops_per_second": 47.04024314065633,
+    "speedup": 1.5069196986384947,
+    "precision": "FP32, no TF32, math SDPA",
+    "reference_observations": 853,
+    "all_reference_fields_exact": true
+  },
+  "clip_fp32_four_gpu": {
+    "comparisons": [
+      {
+        "sequence": "SNGS-116",
+        "observations": 292,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "sequence": "SNGS-117",
+        "observations": 254,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "sequence": "SNGS-118",
+        "observations": 195,
+        "all_fields_exactly_equal": true
+      },
+      {
+        "sequence": "SNGS-119",
+        "observations": 112,
+        "all_fields_exactly_equal": true
+      }
+    ],
+    "summary": {
+      "split": "test",
+      "sequences": 4,
+      "frames": 64,
+      "GS-HOTA": 27.71408763068976,
+      "GS-DetA": 7.7684331512303775,
+      "GS-AssA": 98.96226565315163,
+      "IDF1": 14.71264367816092
+    },
+    "all_metrics_equal": true
+  }
 }

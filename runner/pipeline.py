@@ -9,6 +9,7 @@ import hashlib
 import json
 import logging
 import multiprocessing as mp
+import os
 import shutil
 import sys
 import time
@@ -40,6 +41,12 @@ def prepare_split(args, split, fingerprint):
             if not entry.is_symlink():
                 entry.symlink_to(image)
         signature.write_text(json.dumps({"fingerprint": fingerprint}) + "\n")
+        if args.calibration_dir:
+            # 标定只依赖输入图片和 SFR；检测与号码识别换配置时可以复用矩阵。
+            previous = args.calibration_dir / split / "work" / actual_split / sequence.name
+            for image in frames:
+                shutil.copy2(previous / "img1" / f"{image.stem}.npy", work / "img1" / f"{image.stem}.npy")
+            (work / ".calibration.done.json").write_text(json.dumps({"fingerprint": fingerprint}) + "\n")
         gt = args.output_dir / split / "ground_truth" / sequence.name / "Labels-GameState.json"
         gt.parent.mkdir(parents=True, exist_ok=True)
         if gt.exists() or gt.is_symlink():
@@ -170,14 +177,28 @@ def execute(args, config):
         "kpts.py", "inference_soccernetGSR.py", "write_json_file_team.py",
         "IDATR/rmv_doub_bbox.py", "IDATR/gen_tracklets.py",
         "IDATR/refine_tracklets.py", "IDATR/create_court_file.py",
-    ]] + sorted((ROOT / "runner").glob("*.py")) + [ROOT / "run_baseline.py"]
+    ]] + sorted((ROOT / "runner").glob("*.py")) + sorted((REPO / "jersey_model").glob("*.py")) + [
+        REPO / "utils/inference_precision.py", REPO / "utils/cuda_graph.py", ROOT / "run_baseline.py",
+    ]
     semantic = {"config": config, "max_frames": args.max_frames, "data_dir": str(args.data_dir),
-                "runtime": {name: version(name) for name in ["torch", "transformers", "peft", "bitsandbytes"]},
+                "runtime": {name: version(name) for name in ["torch", "transformers", "peft", "bitsandbytes", "unsloth", "unsloth_zoo"]},
                 "source_patch": hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()}
+    if config["JERSEY_MODE"] == "CLIP" and config["CLIP"].get("BACKEND") == "tensorrt":
+        semantic["runtime"].update({name: version(name) for name in ["torch-tensorrt", "tensorrt"]})
     fingerprint = hashlib.sha256(json.dumps(semantic, sort_keys=True).encode()).hexdigest()
     (args.output_dir / "run_config.json").write_text(json.dumps(semantic, ensure_ascii=False, indent=2) + "\n")
-    logger.info("推理与评测：%s；GPU %s；每卡检测 batch=%s；识别模型=%s",
-                " → ".join(args.splits), args.gpus, config["BATCH_SIZE"], config["JERSEY_MODE"])
+    logger.info("主进程 PID=%s；日志目录：%s", os.getpid(), args.log_dir)
+    logger.info("推理与评测：%s；GPU %s；每卡检测 batch=%s；识别模型=%s；识别 batch=%s",
+                " → ".join(args.splits), args.gpus, config["BATCH_SIZE"], config["JERSEY_MODE"],
+                config[config["JERSEY_MODE"]]["BATCH_SIZE"])
+    if config["JERSEY_MODE"] == "CLIP":
+        logger.info("最终计算配置：YOLOX FP16=%s；CLIP FP16=%s；CLIP 后端=%s",
+                    config["TRACKER"]["FP16"], config["CLIP"].get("FP16", False),
+                    config["CLIP"].get("BACKEND", "torch"))
+        logger.info("调度加速：YOLOX CUDA Graph=%s；CLIP CUDA Graph=%s；读图批=%s；预处理线程=%s；裁剪传输批=%s",
+                    config["TRACKER"].get("CUDA_GRAPH", False), config["CLIP"].get("CUDA_GRAPH", False),
+                    config.get("FRAME_BATCH_SIZE", config["BATCH_SIZE"]), config.get("PREPROCESS_WORKERS", 4),
+                    config["CLIP"].get("PREFETCH_BATCH_SIZE", 32))
     context = mp.get_context("spawn")
     gpus, events, tasks = context.Queue(), context.Queue(), context.Queue()
     for gpu in args.gpus:

@@ -1,0 +1,38 @@
+{
+  "reference": "author process_video and CLIP function under identical full-FP32 math settings",
+  "detector_dtype": "torch.float32",
+  "clip_dtype": "torch.float32",
+  "tf32_matmul": false,
+  "tf32_cudnn": false,
+  "flash_sdp": false,
+  "memory_efficient_sdp": false,
+  "cudnn_sdp": false,
+  "math_sdp": true,
+  "deterministic_algorithms": true,
+  "cases": [
+    {
+      "sequence": "SNGS-116",
+      "frames": 16,
+      "observations": 292,
+      "all_fields_exactly_equal": true
+    },
+    {
+      "sequence": "SNGS-117",
+      "frames": 16,
+      "observations": 254,
+      "all_fields_exactly_equal": true
+    },
+    {
+      "sequence": "SNGS-118",
+      "frames": 16,
+      "observations": 195,
+      "all_fields_exactly_equal": true
+    },
+    {
+      "sequence": "SNGS-119",
+      "frames": 16,
+      "observations": 112,
+      "all_fields_exactly_equal": true
+    }
+  ]
+}

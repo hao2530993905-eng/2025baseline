@@ -1,0 +1,94 @@
+[
+  {
+    "gpu": 0,
+    "batch_size": 8,
+    "crops": 16,
+    "repeats": 1,
+    "seconds": 6.26449373178184,
+    "crops_per_second": 2.5540771026438622,
+    "peak_allocated_gib": 11.528687953948975,
+    "peak_reserved_gib": 12.0703125,
+    "predictions": [
+      [
+        "Player",
+        27,
+        "Green"
+      ],
+      [
+        "Player",
+        100,
+        "White"
+      ],
+      [
+        "Player",
+        10,
+        "Green"
+      ],
+      [
+        "Referee",
+        100,
+        "Yellow"
+      ],
+      [
+        "Referee",
+        100,
+        "Yellow"
+      ],
+      [
+        "Player",
+        100,
+        "Green"
+      ],
+      [
+        "Player",
+        10,
+        "White"
+      ],
+      [
+        "Player",
+        100,
+        "Green"
+      ],
+      [
+        "Player",
+        30,
+        "White"
+      ],
+      [
+        "Player",
+        25,
+        "White"
+      ],
+      [
+        "Player",
+        100,
+        "White"
+      ],
+      [
+        "Player",
+        100,
+        "Green"
+      ],
+      [
+        "Player",
+        100,
+        "White"
+      ],
+      [
+        "Player",
+        100,
+        "Green"
+      ],
+      [
+        "Player",
+        100,
+        "White"
+      ],
+      [
+        "Player",
+        10,
+        "Green"
+      ]
+    ]
+  }
+]

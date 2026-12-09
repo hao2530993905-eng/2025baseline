@@ -1,0 +1,17 @@
+[
+  {
+    "mode": "CLIP",
+    "detection_batch": 1,
+    "jersey_batch": 1
+  },
+  {
+    "mode": "CLIP",
+    "detection_batch": 8,
+    "jersey_batch": 16
+  },
+  {
+    "mode": "CLIP",
+    "detection_batch": 2,
+    "jersey_batch": 3
+  }
+]

@@ -1,4 +1,4 @@
-# 参数沿用冠军公开配置；三个划分只做推理和评测，不更新模型。
+# 根据作者参数整理的本机配置；CLIP 与 YOLOX 默认 FP32，关闭数值近似加速。
 JERSEY_MODE: LLAMA
 NUM_WORKERS: 2
 TORCH_THREADS: 4
@@ -15,7 +15,9 @@ TRACKER:
   NEW_TRACK_THRESH: 0.7
   TRACK_BUFFER: 60
   MATCH_THRESH: 0.8
-  TSIZE: [800, 1440]
+  TSIZE:
+  - 800
+  - 1440
   ASPECT_RATIO_THRESH: 1.6
   MIN_BOX_AREA: 10
   PROXIMITY_THRESH: 0.5
@@ -23,7 +25,9 @@ TRACKER:
   WITH_REID: true
 REID:
   MODEL_PATH: /data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/sports_model.pth.tar-60
-  IMAGE_SIZE: [256, 128]
+  IMAGE_SIZE:
+  - 256
+  - 128
 SFR:
   MODEL_PATH: /data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/SoccernetGSR_EfficientNet_Best.pth
   KPTS_PATH: template/soccernet_template_97.npy
@@ -37,6 +41,9 @@ IDATR:
 CLIP:
   MODEL_PATH: /data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/CLIP_Jersey.pth
   BACKBONE_PATH: /data/sdb/yujia/soccernet-2027/data/clip-cache/ViT-L-14.pt
+  BACKEND: torch
+  FP16: false
+  BATCH_SIZE: 1
 LLAMA:
   MODEL_PATH: /data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/lora_model_jersey_role_soccernet
   BASE_MODEL_PATH: /data/sdb/yujia/soccernet-2027/sn-gsr-2027/baselines/checkpoints/Llama-3.2-11B-Vision-Instruct-unsloth-bnb-4bit
@@ -45,3 +52,4 @@ LLAMA:
     use_cache: true
     temperature: 1.0
     min_p: 0.1
+BATCH_SIZE: 1

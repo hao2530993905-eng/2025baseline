@@ -1,0 +1,34 @@
+{
+  "comparisons": [
+    {
+      "sequence": "SNGS-116",
+      "observations": 292,
+      "all_fields_exactly_equal": true
+    },
+    {
+      "sequence": "SNGS-117",
+      "observations": 254,
+      "all_fields_exactly_equal": true
+    },
+    {
+      "sequence": "SNGS-118",
+      "observations": 195,
+      "all_fields_exactly_equal": true
+    },
+    {
+      "sequence": "SNGS-119",
+      "observations": 112,
+      "all_fields_exactly_equal": true
+    }
+  ],
+  "summary": {
+    "split": "test",
+    "sequences": 4,
+    "frames": 64,
+    "GS-HOTA": 27.71408763068976,
+    "GS-DetA": 7.7684331512303775,
+    "GS-AssA": 98.96226565315163,
+    "IDF1": 14.71264367816092
+  },
+  "all_metrics_equal": true
+}

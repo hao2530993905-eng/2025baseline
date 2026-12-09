@@ -1,0 +1,8 @@
+{
+  "before_crops_per_second": 31.216157823908794,
+  "after_crops_per_second": 47.04024314065633,
+  "speedup": 1.5069196986384947,
+  "precision": "FP32, no TF32, math SDPA",
+  "reference_observations": 853,
+  "all_reference_fields_exact": true
+}
