@@ -1,0 +1,19 @@
+{
+  "started_at": "2026-12-09T14:06:55.501846+08:00",
+  "mode": "CLIP",
+  "split": "test",
+  "gpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "precision": "FP32",
+  "detector_batch": 1,
+  "jersey_batch": 32,
+  "process_group": 1234666,
+  "log_dir": "/data/sda/liuhao/Competition/baseline复现/log/clip_fp32_20261209_140545",
+  "output_dir": "/data/sda/liuhao/Competition/baseline复现/outputs_clip_fp32",
+  "calibration_reused_sequences": 49,
+  "concurrent_llama_process_group": 1112680
+}
